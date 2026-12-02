@@ -1,0 +1,28 @@
+name: Daily Bible
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 14:00 UTC is 6:00 AM Pacific Standard Time, 7:00 AM during daylight time.
+    - cron: "0 14 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate today's PDF
+        env:
+          TZ: America/Los_Angeles
+        run: python daily_script.py
