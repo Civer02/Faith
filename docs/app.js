@@ -41,6 +41,13 @@ function dateKey(date) {
   return `${date.getFullYear()}-${m}-${d}`;
 }
 
+function printDocumentTitle(date) {
+  const yy = String(date.getFullYear() % 100).padStart(2, "0");
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yy}.${mm}.${dd} - Secrete Souce`;
+}
+
 function storageKey(date) {
   return `faith-marks-${dateKey(date)}`;
 }
@@ -201,6 +208,7 @@ let plan;
 
 async function start() {
   plan = todaysPlan(new Date());
+  document.title = printDocumentTitle(plan.date);
   todayEl.textContent = plan.date.toLocaleDateString(undefined, {
     weekday: "long",
     year: "numeric",
@@ -234,7 +242,13 @@ async function start() {
 for (const tool of document.querySelectorAll(".tool")) {
   tool.addEventListener("click", () => setColor(tool.dataset.color));
 }
-printBtn.addEventListener("click", () => window.print());
+printBtn.addEventListener("click", () => {
+  if (plan) document.title = printDocumentTitle(plan.date);
+  window.print();
+});
+window.addEventListener("beforeprint", () => {
+  if (plan) document.title = printDocumentTitle(plan.date);
+});
 themeBtn.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(next);
